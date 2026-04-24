@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Progress Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --void-black:    #000000;
+      --deep-space:    #0a0a0f;
+      --cosmic-purple: #5a2d8c;
+      --nebula-blue:   #1a1a2e;
+      --starlight:     #e0e0ff;
+      --pulsar-pink:   #ff0080;
+      --event-horizon: #2d0066;
+      --dark-matter:   #1a1a1a;
+      --accretion:     #330099;
+      --prize-gold:    #ffd700;
+      --prize-silver:  #c0c0c0;
+      --prize-bronze:  #cd7f32;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background: linear-gradient(135deg, var(--void-black) 0%, var(--deep-space) 50%, var(--event-horizon) 100%);
+      color: var(--starlight);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── background layers ── */
+    .void-bg {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, var(--accretion)     0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, var(--cosmic-purple) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, var(--nebula-blue)   0%, transparent 50%);
+      opacity: .3; z-index: -2;
+      animation: voidPulse 20s infinite alternate;
+    }
+    @keyframes voidPulse {
+      from { opacity: .2; transform: scale(1); }
+      to   { opacity: .4; transform: scale(1.1); }
+    }
+
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+    .star  {
+      position: absolute; background: white; border-radius: 50%;
+      animation: twinkle 3s infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: .1; }
+      50%     { opacity: 1;  }
+    }
+
+    /* ── layout ── */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    /* ── header ── */
+    .void-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      color: transparent;
+      background: linear-gradient(45deg, var(--starlight), var(--pulsar-pink), var(--cosmic-purple));
+      -webkit-background-clip: text; background-clip: text;
+      text-align: center;
+      animation: titleGlitch 10s infinite;
+    }
+    @keyframes titleGlitch {
+      0%,100% { filter: drop-shadow(0 0 12px rgba(255,0,128,.4)); }
+      50%     { filter: drop-shadow(0 0 22px rgba(255,0,128,.7)); }
+    }
+
+    /* ── circular progress ── */
+    .dashboard { position: relative; width: min(500px, 90vw); aspect-ratio: 1; }
+
+    .singularity-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg,
+        transparent 0deg 10deg,
+        rgba(255,0,128,.12) 10deg 20deg);
+      animation: singularitySpin 40s linear infinite;
+    }
+    @keyframes singularitySpin {
+      from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+    }
+
+    .svg-ring {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .svg-ring circle {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transform-origin: 50% 50%;
+      transform: rotate(-90deg);
+      transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    }
+    .ring-bg    { stroke: rgba(255,255,255,.06); }
+    .ring-fill  { stroke: url(#ringGrad); filter: drop-shadow(0 0 8px var(--pulsar-pink)); }
+
+    .progress-core {
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(90,45,140,.15) 0%, transparent 70%);
+      box-shadow: inset 0 0 60px rgba(255,0,128,.15), 0 0 60px rgba(255,0,128,.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .core-glow {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, var(--pulsar-pink) 0%, transparent 65%);
+      opacity: .08;
+      animation: corePulse 3s ease-in-out infinite;
+    }
+    @keyframes corePulse {
+      0%,100% { opacity: .08; transform: scale(1); }
+      50%     { opacity: .15; transform: scale(1.04); }
+    }
+    .percentage-display { position: relative; z-index: 2; text-align: center; }
+    .void-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3.5rem, 12vw, 7rem);
+      font-weight: 900;
+      color: var(--starlight);
+      text-shadow: 0 0 20px var(--pulsar-pink), 0 0 40px var(--pulsar-pink);
+      line-height: 1;
+    }
+    .void-number sup { font-size: 40%; vertical-align: super; opacity: .7; }
+    .progress-label {
+      margin-top: 8px;
+      font-size: .9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: .6;
+    }
+
+    /* targets row */
+    .targets-row {
+      display: flex; gap: 12px; font-size: .85rem; opacity: .7;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .targets-row span { background: rgba(255,255,255,.05); padding: 4px 12px; border-radius: 20px; }
+    .targets-row span b { color: var(--pulsar-pink); }
+
+    /* ── categories ── */
+    .categories-section {
+      width: 100%; max-width: 640px;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: .75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: .5;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .category-cards { display: flex; flex-direction: column; gap: 14px; }
+
+    .cat-card {
+      background: rgba(0,0,0,.45);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 16px 22px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      transition: border-color .3s, box-shadow .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; bottom: 0;
+      width: 3px;
+      border-radius: 14px 0 0 14px;
+    }
+    .cat-card.prize-1::before { background: var(--prize-gold);   box-shadow: 0 0 12px var(--prize-gold); }
+    .cat-card.prize-2::before { background: var(--prize-silver); box-shadow: 0 0 12px var(--prize-silver); }
+    .cat-card.prize-3::before { background: var(--prize-bronze); box-shadow: 0 0 12px var(--prize-bronze); }
+
+    .cat-card.reached {
+      border-color: rgba(255,0,128,.35);
+      box-shadow: 0 0 24px rgba(255,0,128,.15);
+    }
+
+    .cat-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      width: 42px; text-align: center;
+    }
+    .cat-icon.prize-1 { color: var(--prize-gold);   filter: drop-shadow(0 0 6px var(--prize-gold)); }
+    .cat-icon.prize-2 { color: var(--prize-silver); filter: drop-shadow(0 0 6px var(--prize-silver)); }
+    .cat-icon.prize-3 { color: var(--prize-bronze); filter: drop-shadow(0 0 6px var(--prize-bronze)); }
+
+    .cat-body { flex: 1; min-width: 0; }
+    .cat-name { font-family: 'Orbitron', sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-sub  { font-size: .8rem; opacity: .55; margin-top: 3px; }
+
+    .cat-badge {
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .cat-remaining {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--pulsar-pink);
+      text-shadow: 0 0 8px var(--pulsar-pink);
+      white-space: nowrap;
+    }
+    .cat-remaining.done { color: #00ff88; text-shadow: 0 0 8px #00ff88; }
+    .cat-remaining-label { font-size: .65rem; opacity: .5; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* ── bottom bar ── */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,.75);
+      border-top: 1px solid rgba(255,0,128,.15);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 28px;
+      z-index: 200;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .bar-group { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .bar-item { font-size: .8rem; opacity: .7; }
+    .bar-item b { color: var(--starlight); opacity: 1; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--pulsar-pink);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--pulsar-pink);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-dot::after {
+      content: '';
+      position: absolute; inset: -4px;
+      background: var(--pulsar-pink);
+      border-radius: 50%;
+      animation: statusPulse 2s infinite;
+    }
+    @keyframes statusPulse {
+      0%  { transform: scale(.8); opacity: .5; }
+      100%{ transform: scale(2.2); opacity: 0; }
+    }
+
+    .refresh-btn {
+      background: rgba(255,0,128,.1);
+      border: 1px solid rgba(255,0,128,.3);
+      color: var(--starlight);
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .8rem;
+      transition: all .25s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:hover { background: rgba(255,0,128,.25); box-shadow: 0 0 14px rgba(255,0,128,.3); }
+
+    /* ── change notification ── */
+    .toast {
+      position: fixed; top: 28px; right: 28px;
+      background: rgba(0,0,0,.8);
+      border: 1px solid var(--pulsar-pink);
+      border-radius: 12px;
+      padding: 18px 24px;
+      text-align: center;
+      display: none;
+      z-index: 500;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 30px rgba(255,0,128,.3);
+      animation: slideDown .4s ease;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-60px); opacity: 0; }
+      to   { transform: translateY(0);     opacity: 1; }
+    }
+    .toast-val   { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900; }
+    .toast-label { font-size: .8rem; opacity: .65; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    /* ── error ── */
+    .error-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.85);
+      display: none; align-items: center; justify-content: center;
+      z-index: 600;
+    }
+    .error-box {
+      background: rgba(10,10,15,.95);
+      border: 2px solid #ff0033;
+      border-radius: 16px;
+      padding: 36px 40px;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(255,0,51,.3);
+    }
+    .error-box h2 { color: #ff0033; font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .error-box p  { opacity: .7; line-height: 1.6; margin-bottom: 10px; }
+    .retry-btn {
+      margin-top: 20px;
+      background: linear-gradient(45deg,#ff0033,#cc0029);
+      color: #fff; border: none; border-radius: 8px;
+      padding: 12px 28px; font-size: .95rem; font-weight: 700;
+      cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+      font-family: 'Share Tech Mono', monospace;
+      transition: all .25s;
+      box-shadow: 0 0 18px rgba(255,0,51,.4);
+    }
+    .retry-btn:hover { transform: translateY(-2px); box-shadow: 0 0 28px rgba(255,0,51,.6); }
+  </style>
+</head>
+<body>
+  <div class="void-bg"></div>
+  <div class="stars" id="stars"></div>
+
+  <div class="page">
+
+    <!-- HEADER -->
+    <h1 class="void-title" id="header-title">Dark Progress</h1>
+
+    <!-- CIRCULAR PROGRESS -->
+    <div class="dashboard">
+      <div class="singularity-ring"></div>
+
+      <svg class="svg-ring" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#ff0080" />
+            <stop offset="50%"  stop-color="#a020f0" />
+            <stop offset="100%" stop-color="#ff0080" />
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg"   cx="100" cy="100" r="88" />
+        <circle class="ring-fill" cx="100" cy="100" r="88" id="ring-arc"
+          stroke-dasharray="553"
+          stroke-dashoffset="553" />
+      </svg>
+
+      <div class="progress-core">
+        <div class="core-glow"></div>
+        <div class="percentage-display">
+          <div class="void-number" id="pct-display">0<sup>%</sup></div>
+          <div class="progress-label">Completion</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENT / TARGET -->
+    <div class="targets-row" id="targets-row">
+      <span>Current: <b id="val-current">—</b></span>
+      <span>Target:  <b id="val-target">—</b></span>
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="categories-section">
+      <div class="section-title">Prize Categories</div>
+      <div class="category-cards" id="cat-cards">
+        <p style="text-align:center;opacity:.4;font-size:.85rem;">Loading categories…</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <div class="bar-group">
+      <div class="status-dot"></div>
+      <div class="bar-item">Status: <b id="bar-status">Connecting…</b></div>
+      <div class="bar-item">Updated: <b id="bar-updated">—</b></div>
+    </div>
+    <button class="refresh-btn" id="refresh-btn">
+      <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <div class="toast-val"   id="toast-val"></div>
+    <div class="toast-label" id="toast-label"></div>
+  </div>
+
+  <!-- ERROR OVERLAY -->
+  <div class="error-overlay" id="error-overlay">
+    <div class="error-box">
+      <h2><i class="fas fa-satellite-dish"></i> Connection Lost</h2>
+      <p id="err-msg">Could not reach the data source.</p>
+      <p id="err-detail" style="font-size:.85rem;"></p>
+      <button class="retry-btn" onclick="fetchData()">Retry</button>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────
+    // ★  PASTE YOUR WEB APP URL HERE  ★
+    //    Apps Script → Deploy → New Deployment → Web App
+    //    Execute as: Me  |  Who has access: Anyone
+    // ─────────────────────────────────────────────────────────────────
+    const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+    // ─────────────────────────────────────────────────────────────────
+
+    const PRIZE_ICONS  = ["🥇", "🥈", "🥉"];
+    const PRIZE_LABELS = ["1st Prize", "2nd Prize", "3rd Prize"];
+    const PRIZE_CLASSES = ["prize-1", "prize-2", "prize-3"];
+
+    let prevPercentage = null;
+    let animFrame = null;
+
+    /* ── stars ── */
+    (function createStars() {
+      const container = document.getElementById("stars");
+      for (let i = 0; i < 200; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        const sz = Math.random() * 2.5 + 0.5;
+        s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s`;
+        container.appendChild(s);
+      }
+    })();
+
+    /* ── ring animation ── */
+    function setRing(pct) {
+      const circ = 2 * Math.PI * 88; // 553
+      const offset = circ - (pct / 100) * circ;
+      document.getElementById("ring-arc").style.strokeDashoffset = offset;
+    }
+
+    function animatePct(from, to) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const duration = 1200;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = t < .5 ? 2*t*t : -1+(4-2*t)*t;
+        const val = from + (to - from) * ease;
+        document.getElementById("pct-display").innerHTML = Math.round(val) + "<sup>%</sup>";
+        setRing(val);
+        if (t < 1) animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    /* ── categories render ── */
+    function renderCategories(categories, current) {
+      const container = document.getElementById("cat-cards");
+      if (!categories || categories.length === 0) {
+        container.innerHTML = '<p style="text-align:center;opacity:.4;font-size:.85rem;">No prize categories set in C2–C4.</p>';
+        return;
+      }
+
+      container.innerHTML = categories.map((cat, i) => {
+        const icon    = PRIZE_ICONS[i]  || "🏆";
+        const label   = PRIZE_LABELS[i] || ("Prize " + cat.index);
+        const cls     = PRIZE_CLASSES[i] || "prize-1";
+        const reached = cat.reached;
+
+        let badgeHTML;
+        if (cat.threshold !== null) {
+          if (reached) {
+            badgeHTML = `
+              <div class="cat-badge">
+                <div class="cat-remaining done">✓ Done</div>
+                <div class="cat-remaining-label">Reached!</div>
+              </div>`;
+          } else {
+            badgeHTML = `
+              <div class="cat-badge">
+                <div class="cat-remaining">${cat.remaining.toLocaleString()}</div>
+                <div class="cat-remaining-label">to go</div>
+              </div>`;
+          }
+        } else {
+          badgeHTML = `<div class="cat-badge"><div class="cat-remaining-label">—</div></div>`;
+        }
+
+        const subText = cat.threshold !== null
+          ? `Threshold: ${cat.threshold.toLocaleString()}`
+          : "No threshold set";
+
+        return `
+          <div class="cat-card ${cls}${reached ? " reached" : ""}">
+            <div class="cat-icon ${cls}">${icon}</div>
+            <div class="cat-body">
+              <div class="cat-name">${escHtml(cat.label)}</div>
+              <div class="cat-sub">${label} · ${subText}</div>
+            </div>
+            ${badgeHTML}
+          </div>`;
+      }).join("");
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    /* ── toast ── */
+    function showToast(oldPct, newPct) {
+      const diff  = newPct - oldPct;
+      const color = diff >= 0 ? "#ff0080" : "#ff0033";
+      const sign  = diff >= 0 ? "+" : "";
+      const el    = document.getElementById("toast");
+      document.getElementById("toast-val").textContent   = sign + diff + "%";
+      document.getElementById("toast-label").textContent = diff >= 0 ? "Progress ↑" : "Progress ↓";
+      el.style.borderColor = color;
+      document.getElementById("toast-val").style.color = color;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.style.display = "none", 3000);
+    }
+
+    /* ── error ── */
+    function showError(msg, detail) {
+      document.getElementById("bar-status").textContent = "Offline";
+      document.getElementById("err-msg").textContent    = msg || "Unknown error.";
+      document.getElementById("err-detail").textContent = detail || "";
+      document.getElementById("error-overlay").style.display = "flex";
+    }
+
+    /* ── main fetch ── */
+    async function fetchData() {
+      document.getElementById("bar-status").textContent = "Fetching…";
+      try {
+        // Using no-cors mode returns opaque response; for cross-origin JSON we
+        // need the Apps Script to allow CORS, which it does by default for GET.
+        const res  = await fetch(API_URL, { redirect: "follow" });
+        const data = await res.json();
+
+        if (!data.success) {
+          showError(data.error || "API returned failure.");
+          return;
+        }
+
+        document.getElementById("error-overlay").style.display = "none";
+        document.getElementById("bar-status").textContent  = "Live";
+        document.getElementById("bar-updated").textContent = data.lastUpdated;
+        document.getElementById("val-current").textContent = data.current.toLocaleString();
+        document.getElementById("val-target").textContent  = data.target.toLocaleString();
+
+        const newPct = data.percentage;
+        if (prevPercentage !== null && prevPercentage !== newPct) {
+          showToast(prevPercentage, newPct);
+        }
+        animatePct(prevPercentage ?? 0, newPct);
+        prevPercentage = newPct;
+
+        renderCategories(data.categories, data.current);
+
+      } catch (err) {
+        showError(
+          "Could not reach the API.",
+          "Make sure you deployed the Apps Script as a Web App and pasted the URL in index.html. Error: " + err.message
+        );
+      }
+    }
+
+    /* ── refresh button ── */
+    document.getElementById("refresh-btn").addEventListener("click", function () {
+      this.querySelector("i").style.transform = "rotate(360deg)";
+      this.querySelector("i").style.transition = "transform .4s";
+      setTimeout(() => {
+        this.querySelector("i").style.transform = "";
+        fetchData();
+      }, 400);
+    });
+
+    /* ── bootstrap ── */
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(fetchData, 800);
+      setInterval(fetchData, 10000);
+    });
+  </script>
+</body>
+</html>
